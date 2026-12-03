@@ -1,7 +1,7 @@
 ---
 spec_id: 001-task-board-start-page-listing-tasks-and
 title: Task board start page listing tasks and creating them
-status: approved
+status: building
 priority: P1
 shape: web-nextjs
 parent: ika100-demo/taskboard34-gitops:001-persistent-tasks-with-web-task-board
@@ -177,3 +177,4 @@ calls the API directly. Due dates are shown exactly as the API returns them (`YY
 
 - 2026-12-03 created from the system plan, with its criteria (spec 147)
 - 2026-12-03 approved
+- 2026-12-03 building
