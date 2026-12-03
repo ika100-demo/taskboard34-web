@@ -16,6 +16,7 @@ tasks:
     covers: [AC-001.5]
     parallel_safe: true
     depends_on: []
+    done: true
   - id: t3
     title: Task list component, alert icon and board styles
     files: [app/_components/task-list.tsx, app/_components/icons.tsx, app/globals.css]
