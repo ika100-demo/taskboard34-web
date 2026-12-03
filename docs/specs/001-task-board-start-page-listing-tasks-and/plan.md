@@ -4,46 +4,41 @@ shape: web-nextjs
 spec_hash: b5455f4e651b
 summary: Start page lists tasks from the Task API (server side) and creates them through a server action
 tasks:
-  - id: t1
-    title: Task API client (list, create, timeout, outcome mapping)
-    files: [lib/tasks/api.ts, docs/env-vars.md]
-    covers: [AC-001.1, AC-001.3, AC-001.4, AC-001.6, AC-001.7, AC-001.8]
-    parallel_safe: true
-    depends_on: []
-    done: true
-  - id: t2
-    title: Board-side title validation
-    files: [lib/tasks/validation.ts]
-    covers: [AC-001.5]
-    parallel_safe: true
-    depends_on: []
-    done: true
-  - id: t3
-    title: Task list component, alert icon and board styles
-    files: [app/_components/task-list.tsx, app/_components/icons.tsx, app/globals.css]
-    covers: [AC-001.1, AC-001.2, AC-001.7]
-    parallel_safe: true
-    depends_on: [t1]
-    done: true
-  - id: t4
-    title: Server actions for creating and re-reading tasks
-    files: [app/_actions/tasks.ts]
-    covers: [AC-001.3, AC-001.4, AC-001.6, AC-001.8]
-    parallel_safe: true
-    depends_on: [t1]
-    done: true
-  - id: t5
-    title: Task board client component (create form + list state) and contract adapter
-    files: [app/_components/task-board.tsx, tests/contract/adapter.ts]
-    covers: [AC-001.3, AC-001.4, AC-001.5, AC-001.6, AC-001.8]
-    parallel_safe: true
-    depends_on: [t2, t3, t4]
-  - id: t6
-    title: Replace the template start page with the task board
-    files: [app/page.tsx, app/_components/feature-card.tsx, app/_components/icons.tsx, tests/page.test.tsx, e2e/home.spec.ts, e2e/smoke.spec.ts]
-    covers: [AC-001.1, AC-001.2, AC-001.3, AC-001.7]
-    parallel_safe: true
-    depends_on: [t5]
+- id: t1
+  title: Task API client (list, create, timeout, outcome mapping)
+  files: [lib/tasks/api.ts, docs/env-vars.md]
+  covers: [AC-001.1, AC-001.3, AC-001.4, AC-001.6, AC-001.7, AC-001.8]
+  parallel_safe: true
+  depends_on: []
+  done: true
+- id: t2
+  title: Board-side title validation
+  files: [lib/tasks/validation.ts]
+  covers: [AC-001.5]
+  parallel_safe: true
+  depends_on: []
+  done: true
+- id: t3
+  title: Task list component, alert icon and board styles
+  files: [app/_components/task-list.tsx, app/_components/icons.tsx, app/globals.css]
+  covers: [AC-001.1, AC-001.2, AC-001.7]
+  parallel_safe: true
+  depends_on: [t1]
+  done: true
+- id: t4
+  title: Server actions for creating and re-reading tasks
+  files: [app/_actions/tasks.ts]
+  covers: [AC-001.3, AC-001.4, AC-001.6, AC-001.8]
+  parallel_safe: true
+  depends_on: [t1]
+  done: true
+- id: t6
+  title: Replace the template start page with the task board
+  files: [app/page.tsx, app/_components/feature-card.tsx, app/_components/icons.tsx, tests/page.test.tsx, e2e/home.spec.ts,
+    e2e/smoke.spec.ts, app/_components/task-board.tsx, tests/contract/adapter.ts]
+  covers: [AC-001.1, AC-001.2, AC-001.3, AC-001.7, AC-001.4, AC-001.5, AC-001.6, AC-001.8]
+  parallel_safe: true
+  depends_on: [t2, t3, t4]
 ---
 
 # Plan — 001 Task board start page listing tasks and creating them
@@ -127,7 +122,30 @@ is clean.
 
 **Done when:** the acceptance tests for the actions (if any) pass and `devbox run quality` is clean.
 
-## t5 — Task board client component (create form + list state) and contract adapter
+## t6 — Replace the template start page with the task board
+
+**Files:** app/page.tsx, app/_components/feature-card.tsx, app/_components/icons.tsx, tests/page.test.tsx, e2e/home.spec.ts, e2e/smoke.spec.ts, app/_components/task-board.tsx, tests/contract/adapter.ts
+**Covers:** AC-001.1, AC-001.2, AC-001.3, AC-001.7, AC-001.4, AC-001.5, AC-001.6, AC-001.8
+**Goal:** `/` becomes the board: heading, server-side list read, `TaskBoard`; the template content and its tests go.
+
+**Implementation notes:**
+- `app/page.tsx`: `export const dynamic = "force-dynamic"`; `async` default export; `const initial = await listTasks()`;
+  render `<main id="main-content">` with `h1` "Tasks", lead line, `<TaskBoard initial={initial} />`. The page renders
+  with `200` whatever the API does (no `throw`, no `notFound`).
+- Delete `app/_components/feature-card.tsx`; remove the six template icons from `icons.tsx`, keep `AlertIcon`
+  (coverage counts every file under `app/`).
+- `tests/page.test.tsx`: replace the template assertions with board ones (main landmark id, single `h1` "Tasks",
+  `h2` order "Add a task", "All tasks") using `render(await HomePage())` with `fetch` stubbed.
+- `e2e/home.spec.ts`: `h1` is "Tasks"; drop the "Check health" link test (keep the `/api/health` request check);
+  keep the 404 and phone-width tests. The local e2e server has no `API_URL`, so the page shows the load error there.
+- `e2e/smoke.spec.ts`: keep the root-page check; add a read-only `@smoke` check that the "Add a task" form is shown
+  and "Tasks could not be loaded" is absent (proves the API wiring in every environment); add a
+  `@smoke @writes` test that creates `smoke-<uuid>` with no date and sees it appended without reload.
+
+**Done when:** the acceptance tests for AC-001.1, AC-001.2, AC-001.3 and AC-001.7 at page level pass,
+`devbox run test` meets the coverage thresholds, and `devbox run e2e` passes.
+
+**Merged from t5 — Task board client component (create form + list state) and contract adapter** (t5's validation (typecheck of tests/task-board.test.tsx needs page.dynamic) and TaskBoard acceptance tests render app/page, which only t6 changes; t5 cannot be green alone):
 
 **Files:** app/_components/task-board.tsx, tests/contract/adapter.ts
 **Covers:** AC-001.3, AC-001.4, AC-001.5, AC-001.6, AC-001.8
@@ -154,25 +172,3 @@ list state, behaving as ux.md F2 to F6 and design.md "Board behaviour".
 **Done when:** the acceptance tests for AC-001.3 to AC-001.6 and AC-001.8 that render `TaskBoard` pass, and
 `tests/contract.test.ts` passes every case; `devbox run quality` is clean.
 
-## t6 — Replace the template start page with the task board
-
-**Files:** app/page.tsx, app/_components/feature-card.tsx, app/_components/icons.tsx, tests/page.test.tsx, e2e/home.spec.ts, e2e/smoke.spec.ts
-**Covers:** AC-001.1, AC-001.2, AC-001.3, AC-001.7
-**Goal:** `/` becomes the board: heading, server-side list read, `TaskBoard`; the template content and its tests go.
-
-**Implementation notes:**
-- `app/page.tsx`: `export const dynamic = "force-dynamic"`; `async` default export; `const initial = await listTasks()`;
-  render `<main id="main-content">` with `h1` "Tasks", lead line, `<TaskBoard initial={initial} />`. The page renders
-  with `200` whatever the API does (no `throw`, no `notFound`).
-- Delete `app/_components/feature-card.tsx`; remove the six template icons from `icons.tsx`, keep `AlertIcon`
-  (coverage counts every file under `app/`).
-- `tests/page.test.tsx`: replace the template assertions with board ones (main landmark id, single `h1` "Tasks",
-  `h2` order "Add a task", "All tasks") using `render(await HomePage())` with `fetch` stubbed.
-- `e2e/home.spec.ts`: `h1` is "Tasks"; drop the "Check health" link test (keep the `/api/health` request check);
-  keep the 404 and phone-width tests. The local e2e server has no `API_URL`, so the page shows the load error there.
-- `e2e/smoke.spec.ts`: keep the root-page check; add a read-only `@smoke` check that the "Add a task" form is shown
-  and "Tasks could not be loaded" is absent (proves the API wiring in every environment); add a
-  `@smoke @writes` test that creates `smoke-<uuid>` with no date and sees it appended without reload.
-
-**Done when:** the acceptance tests for AC-001.1, AC-001.2, AC-001.3 and AC-001.7 at page level pass,
-`devbox run test` meets the coverage thresholds, and `devbox run e2e` passes.
