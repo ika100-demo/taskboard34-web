@@ -23,5 +23,6 @@ test("a created task is appended without a reload @smoke @writes", async ({ page
   await page.goto("/");
   await page.getByLabel("Title").fill(title);
   await page.getByRole("button", { name: "Add task" }).click();
-  await expect(page.getByText(title)).toBeVisible();
+  // exact: the aria-live status "Task added: <title>" also contains the title.
+  await expect(page.getByText(title, { exact: true })).toBeVisible();
 });
