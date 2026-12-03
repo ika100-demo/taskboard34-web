@@ -24,12 +24,14 @@ tasks:
     covers: [AC-001.1, AC-001.2, AC-001.7]
     parallel_safe: true
     depends_on: [t1]
+    done: true
   - id: t4
     title: Server actions for creating and re-reading tasks
     files: [app/_actions/tasks.ts]
     covers: [AC-001.3, AC-001.4, AC-001.6, AC-001.8]
     parallel_safe: true
     depends_on: [t1]
+    done: true
   - id: t5
     title: Task board client component (create form + list state) and contract adapter
     files: [app/_components/task-board.tsx, tests/contract/adapter.ts]
